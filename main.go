@@ -179,10 +179,10 @@ func getServiceListParams(serviceType string) serviceParams {
 	var prefix string
 	switch serviceType {
 	case "owner":
-		prefix = "Genutzter"
+		prefix = "Eigener"
 		size = 21845
 	case "user":
-		prefix = "Eigener"
+		prefix = "Genutzter"
 		size = 20
 	case "visible":
 		prefix = "Nutzbarer"
