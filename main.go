@@ -27,17 +27,21 @@ var (
 	//go:embed alpine.min.js
 	alpine embed.FS
 	// Parsed templates
-	html *template.Template
+	htmlTemplates *template.Template
 )
 
 func main() {
+	mux := getRootHandler()
+	log.Fatal(http.ListenAndServe(":8080", handlers.RecoveryHandler()(mux)))
+}
+
+func getRootHandler() http.Handler {
 	var err error
 	htmlFS, _ := fs.Sub(templateFS, "templates")
-	html, err = template.ParseFS(htmlFS, "*.html")
+	htmlTemplates, err = template.ParseFS(htmlFS, "*.html")
 	if err != nil {
 		panic(err)
 	}
-
 	mux := http.NewServeMux()
 	mux.Handle("GET /htmx.min.js", http.FileServer(http.FS(htmx)))
 	mux.Handle("GET /bootstrap.bundle.min.js",
@@ -54,7 +58,7 @@ func main() {
 	mux.Handle("GET /hideMenu", http.HandlerFunc(hideMenu))
 	mux.Handle("GET /setCombo/{selected}", http.HandlerFunc(setCombo))
 	mux.Handle("GET /resetCombo", http.HandlerFunc(resetCombo))
-	log.Fatal(http.ListenAndServe(":8080", handlers.RecoveryHandler()(mux)))
+	return mux
 }
 
 type indexParams struct {
@@ -169,7 +173,7 @@ func getComboParams(r *http.Request) *comboParams {
 }
 
 func execTemplate(w io.Writer, name string, data any) {
-	if err := html.ExecuteTemplate(w, name, data); err != nil {
+	if err := htmlTemplates.ExecuteTemplate(w, name, data); err != nil {
 		panic(err)
 	}
 }
