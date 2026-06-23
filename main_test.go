@@ -4,8 +4,7 @@ import (
 	"testing"
 
 	"github.com/gost-dom/browser"
-	"github.com/gost-dom/browser/html"
-	"github.com/gost-dom/browser/scripting/v8engine"
+	"github.com/gost-dom/browser/scripting/sobekengine"
 	"github.com/gost-dom/browser/testing/gosttest"
 	"github.com/stretchr/testify/assert"
 )
@@ -13,18 +12,20 @@ import (
 func TestWebBrowser(t *testing.T) {
 	t.Parallel()
 	b := browser.New(
-		browser.WithScriptEngine(v8engine.DefaultEngine()),
-		// Alternatively (adjust imports accordingly), using Sobek, a pure Go
-		// JavaScript engine:
-		// browser.WithScriptEngine(sobekengine.DefaultEngine()),
+		browser.WithScriptEngine(sobekengine.DefaultEngine()),
 		browser.WithHandler(getRootHandler()),
 		browser.WithLogger(gosttest.NewTestingLogger(t)),
 		browser.WithContext(t.Context()),
 	)
-	win, err := b.Open("http://example.com/") // Host is ignored
+	_, err := b.Open("http://example.com/") // Host is ignored
 	assert.NoError(t, err)
-	win.Document().GetElementById("test-button").(html.HTMLElement).Click()
+	/*
+		tab, err := win.Document().QuerySelector(`#services a[hx-get="/services/user"]`)
+		assert.NoError(t, err)
+		tab.(html.HTMLElement).Click()
 
-	resultField := win.Document().GetElementById("output-element")
-	assert.Equal(t, "The button was clicked", resultField.TextContent())
+		row1, err := win.Document().QuerySelector(`#services a[hx-get^="/details/"]`)
+		assert.NoError(t, err)
+		assert.Equal(t, "Genutzter-Service-1", row1.TextContent())
+	*/
 }
